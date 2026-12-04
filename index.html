@@ -221,13 +221,17 @@ section{padding:clamp(80px,12vw,160px) 0}
 .cocktails .eyebrow{color:var(--amber)}
 .cocktails .lead{color:rgba(244,234,242,.65)}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
-.cock{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);padding:30px;transition:background .4s,transform .4s;position:relative;overflow:hidden}
+.cock{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);padding:30px;transition:background .4s,transform .4s;position:relative;overflow:hidden;display:flex;flex-direction:column}
 .cock:hover{background:rgba(255,255,255,.07);transform:translateY(-4px)}
 .orb{width:64px;height:64px;border-radius:50%;margin-bottom:26px;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.85),var(--c1) 26%,var(--c2) 80%);box-shadow:0 0 50px -6px var(--c1)}
 .cock h3{font-size:24px;font-weight:500;letter-spacing:-.01em}
 .cock .style{font-family:var(--serif);font-style:italic;color:var(--amber);font-size:15px;margin:4px 0 14px}
-.cock p{font-size:15px;color:rgba(244,234,242,.78)}
-.cock .ing{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);font-size:13px;color:rgba(244,234,242,.5)}
+.cock p{font-size:15px;color:rgba(244,234,242,.78);margin-bottom:16px}
+.cock .ing{margin-top:auto;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);font-size:13px;color:rgba(244,234,242,.5)}
+.cock .cock-foot{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)}
+.cock .cock-price{font-size:24px;font-weight:500;letter-spacing:-.02em;color:#fff}
+.cock .cock-price small{font-size:14px;font-weight:400;color:var(--amber);margin-left:4px}
+.cock .cock-vol{font-size:13px;color:rgba(244,234,242,.5);white-space:nowrap}
 .zero{position:absolute;top:24px;right:24px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(159,242,200,.14);color:#9FF2C8}
 .slogan{text-align:center;margin-top:80px;font-family:var(--brand);font-weight:700;letter-spacing:.18em;font-size:13px;color:rgba(244,234,242,.45)}
 
@@ -651,17 +655,18 @@ const MENU = [
 ];
 
 const COCKTAILS = [
-  ["Midnight Nebula","Міцний, глибокий, пряний","Авторський твіст на Негроні з блакитним джином та чорничним вермутом.","Блакитний джин, чорничний вермут, аперитив, лаванда","#7B5CFF","#2B0B5C"],
-  ["Citrus Sunset","Освіжаючий, цитрусовий","Легкий лонг-дрінк зі світлим ромом, маракуєю та імбирним пивом.","Світлий ром, маракуя, лайм, імбирне пиво, м'ята","#FFB547","#E8661A"],
-  ["Smoky Smoke & Wood","Димний, торф'яний, насичений","Торф'яний віскі з нотами печеного яблука під ароматичним димом.","Торф'яний віскі, кальвадос, кленовий сироп, ангостура","#D98A3D","#5A2A0E"],
-  ["Velvet Rose","Квітковий, оксамитовий","Текіла з ароматом троянди та лічі під повітряною пінкою.","Текіла Бланко, лікер троянди, пюре лічі, аквафаба","#FF8FB6","#B8325E"],
-  ["Emerald Forest","Трав'янистий, свіжий","Мікс, що нагадує лісову свіжість: ялівець, м'ята та зелене яблуко.","Сухий джин, хвойний сироп, зелене яблуко, тонік","#8BE07A","#1F6B3A"],
-  ["Golden Spice","Теплий, пряний, солодкуватий","Зігріваючий тропічний коктейль із витриманим ромом та манго.","Витриманий ром, манговий нектар, сік лайма, кориця","#FFC857","#B5651D"],
-  ["Velvet Espresso","Кавовий, кремовий, ванільний","Еспресо Мартіні з горіховим лікером та солоною карамеллю.","Пряна водка, еспресо, Калуа, амаретто, солона карамель","#C79A6B","#3A1D10"],
-  ["Ruby Spritz","Легкий, ягідний, ігристий","Гранатова кислинка в поєднанні з сухим ігристим вином та бітером.","Просекко, Aperitivo, гранатовий сік, содова","#FF4D5E","#8E1638"],
-  ["Velvet Berry Sour","Ягідний, кисло-солодкий","Оксамитовий кислуватий мікс із лісовими ягодами на базі бурбону.","Бурбон, пюре ожини, лимонний фреш, білок","#C77DFF","#5B1A6E"],
-  ["Cosmic Zero","Тропічний, безалкогольний","Екзотичні фрукти, цитрусові та трав'яна свіжість без алкоголю.","Безалкогольний джин, маракуя, грейпфрут, бузина","#FFD27A","#F07B2E",true],
-  ["Aperol Spritz 0%","Легкий, цитрусовий, ігристий","Освіжаючий апельсиновий Spritz у безалкогольній версії.","Апельсиновий фреш, апельсиновий сироп, содова","#FF9A3D","#D9480F",true]
+  // [Назва, Стиль, Опис, Склад, Колір 1, Колір 2, Ціна (грн), Об'єм, Безалкогольний (true)]
+  ["Midnight Nebula","Міцний, глибокий, пряний","Авторський твіст на Негроні з блакитним джином та чорничним вермутом.","Блакитний джин, чорничний вермут, аперитив, лаванда","#7B5CFF","#2B0B5C", 240, "150 мл"],
+  ["Citrus Sunset","Освіжаючий, цитрусовий","Легкий лонг-дрінк зі світлим ромом, маракуєю та імбирним пивом.","Світлий ром, маракуя, лайм, імбирне пиво, м'ята","#FFB547","#E8661A", 220, "280 мл"],
+  ["Smoky Smoke & Wood","Димний, торф'яний, насичений","Торф'яний віскі з нотами печеного яблука під ароматичним димом.","Торф'яний віскі, кальвадос, кленовий сироп, ангостура","#D98A3D","#5A2A0E", 260, "140 мл"],
+  ["Velvet Rose","Квітковий, оксамитовий","Текіла з ароматом троянди та лічі під повітряною пінкою.","Текіла Бланко, лікер троянди, пюре лічі, аквафаба","#FF8FB6","#B8325E", 230, "180 мл"],
+  ["Emerald Forest","Трав'янистий, свіжий","Мікс, що нагадує лісову свіжість: ялівець, м'ята та зелене яблуко.","Сухий джин, хвойний сироп, зелене яблуко, тонік","#8BE07A","#1F6B3A", 210, "250 мл"],
+  ["Golden Spice","Теплий, пряний, солодкуватий","Зігріваючий тропічний коктейль із витриманим ромом та манго.","Витриманий ром, манговий нектар, сік лайма, кориця","#FFC857","#B5651D", 230, "200 мл"],
+  ["Velvet Espresso","Кавовий, кремовий, ванільний","Еспресо Мартіні з горіховим лікером та солоною карамеллю.","Пряна водка, еспресо, Калуа, амаретто, солона карамель","#C79A6B","#3A1D10", 230, "150 мл"],
+  ["Ruby Spritz","Легкий, ягідний, ігристий","Гранатова кислинка в поєднанні з сухим ігристим вином та бітером.","Просекко, Aperitivo, гранатовий сік, содова","#FF4D5E","#8E1638", 210, "250 мл"],
+  ["Velvet Berry Sour","Ягідний, кисло-солодкий","Оксамитовий кислуватий мікс із лісовими ягодами на базі бурбону.","Бурбон, пюре ожини, лимонний фреш, білок","#C77DFF","#5B1A6E", 230, "180 мл"],
+  ["Cosmic Zero","Тропічний, безалкогольний","Екзотичні фрукти, цитрусові та трав'яна свіжість без алкоголю.","Безалкогольний джин, маракуя, грейпфрут, бузина","#FFD27A","#F07B2E", 170, "250 мл", true],
+  ["Aperol Spritz 0%","Легкий, цитрусовий, ігристий","Освіжаючий апельсиновий Spritz у безалкогольній версії.","Апельсиновий фреш, апельсиновий сироп, содова","#FF9A3D","#D9480F", 160, "250 мл", true]
 ];
 
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -808,7 +813,7 @@ panel.addEventListener("touchcancel", finishSwipe, {passive:true});
 show(0);
 
 document.getElementById("cgrid").innerHTML = COCKTAILS.map((c,i)=>
-  `<article class="cock rv ${["","d1","d2"][i%3]}">${c[6]?'<span class="zero">0%</span>':''}<div class="orb" style="--c1:${c[4]};--c2:${c[5]}"></div><h3>${esc(c[0])}</h3><div class="style">${c[1]}</div><p>${c[2]}</p><div class="ing">${c[3]}</div></article>`).join("");
+  `<article class="cock rv ${["","d1","d2"][i%3]}">${c[8]?'<span class="zero">0%</span>':''}<div class="orb" style="--c1:${c[4]};--c2:${c[5]}"></div><h3>${esc(c[0])}</h3><div class="style">${c[1]}</div><p>${c[2]}</p><div class="ing">${c[3]}</div><div class="cock-foot"><span class="cock-price">${c[6]}<small>грн</small></span>${c[7]?`<span class="cock-vol">${esc(c[7])}</span>`:""}</div></article>`).join("");
 
 // reveal on scroll
 const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);} }),{threshold:.12, rootMargin:"0px 0px -40px 0px"});
