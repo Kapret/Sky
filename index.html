@@ -176,15 +176,37 @@ section{padding:clamp(80px,12vw,160px) 0}
 
 /* MENU */
 .menu{background:var(--bg-2)}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:40px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs-slider{position:relative;display:flex;align-items:center;gap:10px;margin-bottom:32px}
+.tabs-viewport{position:relative;flex:1;min-width:0;overflow:hidden}
+.tabs-viewport::before,.tabs-viewport::after{content:"";position:absolute;top:0;bottom:0;width:28px;pointer-events:none;z-index:2;opacity:0;transition:opacity .25s}
+.tabs-viewport::before{left:0;background:linear-gradient(90deg,var(--bg-2),transparent)}
+.tabs-viewport::after{right:0;background:linear-gradient(270deg,var(--bg-2),transparent)}
+.tabs-viewport.fade-l::before{opacity:1}
+.tabs-viewport.fade-r::after{opacity:1}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px;scroll-behavior:smooth;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;cursor:grab}
+.tabs.dragging{scroll-behavior:auto;scroll-snap-type:none;cursor:grabbing}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:none;border:1px solid var(--line);background:transparent;padding:11px 20px;border-radius:999px;font:500 14.5px var(--sans);color:var(--ink-2);cursor:pointer;transition:.25s}
-.tab:hover{border-color:var(--ink)}
+.tab{flex:none;scroll-snap-align:center;border:1px solid var(--line);background:rgba(255,253,249,.55);padding:11px 20px;border-radius:999px;font:500 14.5px var(--sans);color:var(--ink-2);cursor:pointer;transition:background .25s,color .25s,border-color .25s;user-select:none}
+.tab:hover{border-color:var(--ink);background:var(--card)}
 .tab[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.menu-panel{background:var(--card);border-radius:var(--radius);padding:clamp(24px,4vw,56px);border:1px solid var(--line);min-height:420px}
-.menu-panel h3{font-family:var(--serif);font-style:italic;font-size:clamp(30px,3.6vw,44px);margin-bottom:28px}
+.tab-arrow{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:background .25s,border-color .25s,color .25s,opacity .25s,transform .2s}
+.tab-arrow:hover:not(:disabled){border-color:var(--wine);color:var(--wine);transform:scale(1.04)}
+.tab-arrow:disabled{opacity:.35;cursor:default}
+.menu-panel{background:var(--card);border-radius:var(--radius);padding:clamp(24px,4vw,56px);border:1px solid var(--line);min-height:420px;overflow:hidden;touch-action:pan-y;user-select:none}
+@media (hover:hover) and (pointer:fine){.menu-panel{user-select:text}}
+.menu-panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+.menu-panel h3{font-family:var(--serif);font-style:italic;font-size:clamp(30px,3.6vw,44px);margin-bottom:0}
+.menu-meta{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);font-weight:500}
+.menu-swipe-hint{display:none;align-items:center;gap:5px}
+.menu-count{padding:5px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--ink-2);font-weight:600;font-variant-numeric:tabular-nums}
+.menu-stage{will-change:transform,opacity}
+.menu-stage.slide-next{animation:slideFromRight .36s cubic-bezier(.2,.75,.25,1) both}
+.menu-stage.slide-prev{animation:slideFromLeft .36s cubic-bezier(.2,.75,.25,1) both}
+@keyframes slideFromRight{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes slideFromLeft{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+@media (hover:none) and (pointer:coarse),(max-width:768px){.menu-swipe-hint{display:inline-flex}}
 .dishes{display:grid;grid-template-columns:1fr 1fr;column-gap:64px}
-.dish{display:grid;grid-template-columns:1fr auto;gap:4px 18px;padding:18px 0;border-bottom:1px solid var(--line);animation:rise .5s both}
+.dish{display:grid;grid-template-columns:1fr auto;gap:4px 18px;padding:18px 0;border-bottom:1px solid var(--line);animation:rise .45s both}
 .dish .n{font-weight:500;font-size:17px}
 .dish .d{grid-column:1;font-size:14px;color:var(--muted);line-height:1.45}
 .dish .p{font-weight:600;font-size:17px;white-space:nowrap;text-align:right}
@@ -270,6 +292,9 @@ footer .logo{color:var(--wine);font-size:20px}
   .wrap{padding:0 16px}
   .rooms-gallery{gap:10px}
   .stats{gap:32px}
+  .tabs-slider{gap:6px;margin-bottom:24px}
+  .tab-arrow{width:36px;height:36px}
+  .tab{padding:9px 16px;font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -456,7 +481,17 @@ footer .logo{color:var(--wine);font-size:20px}
       </div>
       <p class="lead rv d2">Наша кухня — це смак, що об'єднує. Від мангала до десертів.</p>
     </div>
-    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="tabs-slider" aria-label="Слайдер категорій меню">
+      <button type="button" class="tab-arrow" id="tabs-prev" aria-label="Попередня категорія">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="tabs-viewport" id="tabs-viewport">
+        <div class="tabs" role="tablist" id="tabs"></div>
+      </div>
+      <button type="button" class="tab-arrow" id="tabs-next" aria-label="Наступна категорія">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
     <div class="menu-panel" id="panel" role="tabpanel"></div>
   </div>
 </section>
@@ -630,19 +665,146 @@ const COCKTAILS = [
 ];
 
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const tabs = document.getElementById("tabs"), panel = document.getElementById("panel");
-function show(i){
-  [...tabs.children].forEach((b,j)=>b.setAttribute("aria-selected", i===j));
-  const c = MENU[i];
-  panel.innerHTML = `<h3>${c.t}</h3><div class="dishes">` + c.items.map((d,k)=>
-    `<div class="dish" style="animation-delay:${k*40}ms"><span class="n">${esc(d[0])}</span><span class="p">${d[3]} грн</span>` +
-    (d[1]?`<span class="d">${esc(d[1])}</span>`:`<span></span>`) + `<span class="w">${d[2]}</span></div>`).join("") + `</div>`;
+const tabs = document.getElementById("tabs"),
+      tabsViewport = document.getElementById("tabs-viewport"),
+      tabsPrev = document.getElementById("tabs-prev"),
+      tabsNext = document.getElementById("tabs-next"),
+      panel = document.getElementById("panel");
+let currentCat = 0;
+
+function updateTabsFades(){
+  const maxScroll = tabs.scrollWidth - tabs.clientWidth;
+  tabsViewport.classList.toggle("fade-l", tabs.scrollLeft > 6);
+  tabsViewport.classList.toggle("fade-r", maxScroll - tabs.scrollLeft > 6);
 }
+
+function centerActiveTab(i, instant = false){
+  const btn = tabs.children[i];
+  if(!btn) return;
+  const target = btn.offsetLeft - (tabs.clientWidth - btn.offsetWidth) / 2;
+  tabs.scrollTo({ left: Math.max(0, target), behavior: instant ? "auto" : "smooth" });
+  requestAnimationFrame(updateTabsFades);
+}
+
+function show(i, dir = 0){
+  i = Math.max(0, Math.min(MENU.length - 1, i));
+  currentCat = i;
+  [...tabs.children].forEach((b,j)=>{
+    b.setAttribute("aria-selected", i===j);
+    b.tabIndex = i===j ? 0 : -1;
+  });
+  tabsPrev.disabled = i === 0;
+  tabsNext.disabled = i === MENU.length - 1;
+  const c = MENU[i];
+  const animClass = dir > 0 ? "slide-next" : dir < 0 ? "slide-prev" : "";
+  panel.innerHTML = `<div class="menu-stage ${animClass}">` +
+    `<div class="menu-panel-head"><h3>${c.t}</h3>` +
+    `<div class="menu-meta"><span class="menu-swipe-hint">← свайпайте →</span><span class="menu-count">${i + 1} / ${MENU.length}</span></div></div>` +
+    `<div class="dishes">` + c.items.map((d,k)=>
+      `<div class="dish" style="animation-delay:${k*35}ms"><span class="n">${esc(d[0])}</span><span class="p">${d[3]} грн</span>` +
+      (d[1]?`<span class="d">${esc(d[1])}</span>`:`<span></span>`) + `<span class="w">${d[2]}</span></div>`).join("") +
+    `</div></div>`;
+  centerActiveTab(i, dir === 0);
+}
+
 MENU.forEach((c,i)=>{
   const b=document.createElement("button");
-  b.className="tab"; b.role="tab"; b.textContent=c.t;
-  b.onclick=()=>show(i); tabs.appendChild(b);
+  b.type="button"; b.className="tab"; b.role="tab"; b.textContent=c.t;
+  b.onclick=()=>{ if(!tabsDragged) show(i, i > currentCat ? 1 : i < currentCat ? -1 : 0); };
+  tabs.appendChild(b);
 });
+
+tabsPrev.onclick = () => { if(currentCat > 0) show(currentCat - 1, -1); };
+tabsNext.onclick = () => { if(currentCat < MENU.length - 1) show(currentCat + 1, 1); };
+tabs.addEventListener("scroll", updateTabsFades, {passive:true});
+addEventListener("resize", () => { centerActiveTab(currentCat, true); updateTabsFades(); });
+
+// Keyboard navigation for category slider
+tabs.addEventListener("keydown", e => {
+  if(e.key === "ArrowRight" && currentCat < MENU.length - 1){
+    e.preventDefault(); show(currentCat + 1, 1); tabs.children[currentCat].focus();
+  } else if(e.key === "ArrowLeft" && currentCat > 0){
+    e.preventDefault(); show(currentCat - 1, -1); tabs.children[currentCat].focus();
+  }
+});
+
+// Desktop drag-to-scroll on category slider bar
+let isMouseDown = false, dragStartX = 0, dragStartScroll = 0, tabsDragged = false;
+tabs.addEventListener("mousedown", e => {
+  if(e.button !== 0) return;
+  isMouseDown = true;
+  tabsDragged = false;
+  dragStartX = e.pageX;
+  dragStartScroll = tabs.scrollLeft;
+  tabs.classList.add("dragging");
+});
+addEventListener("mousemove", e => {
+  if(!isMouseDown) return;
+  const dx = e.pageX - dragStartX;
+  if(Math.abs(dx) > 6) tabsDragged = true;
+  tabs.scrollLeft = dragStartScroll - dx;
+});
+addEventListener("mouseup", () => {
+  if(!isMouseDown) return;
+  isMouseDown = false;
+  tabs.classList.remove("dragging");
+  setTimeout(() => { tabsDragged = false; }, 0);
+});
+
+// Touch swipe navigation on menu panel
+let touchStartX = 0, touchStartY = 0, touchStartTime = 0, swipeAxis = null, lastDx = 0;
+panel.addEventListener("touchstart", e => {
+  if(e.touches.length !== 1) return;
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+  touchStartTime = Date.now();
+  swipeAxis = null;
+  lastDx = 0;
+}, {passive:true});
+
+panel.addEventListener("touchmove", e => {
+  if(e.touches.length !== 1) return;
+  const dx = e.touches[0].clientX - touchStartX;
+  const dy = e.touches[0].clientY - touchStartY;
+  if(!swipeAxis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)){
+    swipeAxis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+  }
+  if(swipeAxis === "x"){
+    e.preventDefault();
+    lastDx = dx;
+    const stage = panel.querySelector(".menu-stage");
+    if(stage){
+      const atEdge = (currentCat === 0 && dx > 0) || (currentCat === MENU.length - 1 && dx < 0);
+      const offset = dx * (atEdge ? 0.2 : 0.45);
+      stage.style.transition = "none";
+      stage.style.transform = `translateX(${offset}px)`;
+      stage.style.opacity = String(1 - Math.min(Math.abs(dx) / 520, 0.28));
+    }
+  }
+}, {passive:false});
+
+function finishSwipe(){
+  if(swipeAxis !== "x") return;
+  const elapsed = Date.now() - touchStartTime;
+  const triggered = Math.abs(lastDx) > 48 || (Math.abs(lastDx) > 24 && elapsed < 260);
+  if(triggered && lastDx < 0 && currentCat < MENU.length - 1){
+    show(currentCat + 1, 1);
+  } else if(triggered && lastDx > 0 && currentCat > 0){
+    show(currentCat - 1, -1);
+  } else {
+    const stage = panel.querySelector(".menu-stage");
+    if(stage){
+      stage.style.transition = "transform .28s cubic-bezier(.2,.7,.2,1), opacity .28s";
+      stage.style.transform = "translateX(0)";
+      stage.style.opacity = "1";
+    }
+  }
+  swipeAxis = null;
+  lastDx = 0;
+}
+panel.addEventListener("touchend", finishSwipe, {passive:true});
+panel.addEventListener("touchcancel", finishSwipe, {passive:true});
+
 show(0);
 
 document.getElementById("cgrid").innerHTML = COCKTAILS.map((c,i)=>
